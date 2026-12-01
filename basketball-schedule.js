@@ -17,8 +17,8 @@ window.KAHSI_BASKETBALL_SCHEDULE = [
   },
   {
     "id": "2026-12-04-logan",
-    "date": "2026-12-04",
-    "startTime": "2026-12-04T19:00:00-05:00",
+    "date": "2026-12-05",
+    "startTime": "2026-12-05T15:15:00-05:00",
     "opponent": "Logan",
     "title": "vs Logan",
     "kind": "Home",
