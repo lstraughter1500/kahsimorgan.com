@@ -1,0 +1,75 @@
+/* Recorded box scores only. Null means unrecorded, never a zero contribution. */
+(function (root) {
+  const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const recorded = value => typeof value === 'number' && Number.isFinite(value);
+  const countingFields = ['points','rebounds','defensiveRebounds','assists','plusMinus','steals','blocks','turnovers','personalFouls','offensiveRebounds'];
+  const pairs = [['fieldGoals','fieldGoalsMade','fieldGoalsAttempted'],['threePointers','threePointersMade','threePointersAttempted'],['freeThrows','freeThrowsMade','freeThrowsAttempted']];
+  const percent = (made, attempted) => attempted > 0 ? made / attempted * 100 : null;
+  const number = value => Number(value.toFixed(1)).toString();
+  const signed = value => value > 0 ? '+' + number(value) : number(value);
+  function result(game) {
+    const score = game.score;
+    if (game.status !== 'final' || !score || !recorded(score.capital) || !recorded(score.opponent)) return null;
+    const outcome = score.capital > score.opponent ? 'W' : score.capital < score.opponent ? 'L' : 'T';
+    return {...score, outcome, label: `${outcome} ${score.capital}–${score.opponent}`};
+  }
+  function shooting(stats) {
+    const summary = {};
+    pairs.forEach(([key,made,attempted]) => {
+      if (recorded(stats[made]) && recorded(stats[attempted])) summary[key] = { made:stats[made], attempted:stats[attempted], percentage:percent(stats[made],stats[attempted]) };
+    });
+    if (recorded(stats.fieldGoalsMade) && recorded(stats.fieldGoalsAttempted) && recorded(stats.threePointersMade)) summary.effectiveFieldGoals = { percentage: percent(stats.fieldGoalsMade + .5 * stats.threePointersMade, stats.fieldGoalsAttempted) };
+    return summary;
+  }
+  function aggregate(games) {
+    const recordedGames = games.filter(g => g.status === 'final' && g.boxScore?.stats);
+    const counts = {};
+    countingFields.forEach(key => {
+      const values = recordedGames.map(g => g.boxScore.stats[key]).filter(recorded);
+      counts[key] = { games:values.length, total:values.length ? values.reduce((a,b)=>a+b,0) : null, average:values.length ? values.reduce((a,b)=>a+b,0)/values.length : null };
+    });
+    const shots = {};
+    pairs.forEach(([key,made,attempted]) => {
+      const entries = recordedGames.map(g=>g.boxScore.stats).filter(s=>recorded(s[made]) && recorded(s[attempted]));
+      if (entries.length) {
+        const totalMade=entries.reduce((sum,s)=>sum+s[made],0), totalAttempted=entries.reduce((sum,s)=>sum+s[attempted],0);
+        shots[key] = { made:totalMade, attempted:totalAttempted, percentage:percent(totalMade,totalAttempted), games:entries.length };
+      }
+    });
+    // eFG requires both FG and three-point makes; games missing either are excluded.
+    const entries=recordedGames.map(g=>g.boxScore.stats).filter(s=>recorded(s.fieldGoalsMade) && recorded(s.fieldGoalsAttempted) && recorded(s.threePointersMade));
+    if(entries.length) shots.effectiveFieldGoals = { percentage:percent(entries.reduce((sum,s)=>sum+s.fieldGoalsMade+.5*s.threePointersMade,0),entries.reduce((sum,s)=>sum+s.fieldGoalsAttempted,0)), games:entries.length };
+    return { games:recordedGames.length, counts, shooting:shots, includesScrimmages:recordedGames.some(g=>/scrimmage/i.test(g.note || '')) };
+  }
+  function metrics(stats, season=false) {
+    const fields=[['points',season?'Points / game':'Points'],['rebounds',season?'Rebounds / game':'Rebounds'],['assists',season?'Assists / game':'Assists'],['plusMinus',season?'Plus/minus / game':'Plus/minus']];
+    return `<dl class="box-metrics">${fields.filter(([key])=>recorded(stats[key])).map(([key,label])=>`<div><dt>${label}</dt><dd>${key==='plusMinus'?signed(stats[key]):number(stats[key])}</dd></div>`).join('')}</dl>`;
+  }
+  function shootingCards(summary) {
+    const labels={fieldGoals:'Field goals',threePointers:'Three-pointers',freeThrows:'Free throws',effectiveFieldGoals:'Effective FG'};
+    return `<div class="box-shooting">${Object.entries(summary).map(([key,shot])=>`<div class="box-shot"><div><span>${labels[key]}</span><strong>${recorded(shot.percentage)?number(shot.percentage)+'%':'—'}</strong></div>${recorded(shot.percentage)?`<progress max="${key==='effectiveFieldGoals'?150:100}" value="${shot.percentage}" aria-label="${labels[key]} ${number(shot.percentage)} percent"></progress>`:''}<small>${recorded(shot.made)?`${shot.made}/${shot.attempted} made`:'(FGM + 0.5 × 3PM) / FGA'}</small></div>`).join('')}</div>`;
+  }
+  function gameDetails(game) {
+    const box=game.boxScore;
+    if(!box?.stats) return '<p class="box-pending">Individual statistics have not been recorded for this game.</p>';
+    const stats=box.stats;
+    const secondary=[['defensiveRebounds','Defensive rebounds'],['offensiveRebounds','Offensive rebounds'],['steals','Steals'],['blocks','Blocks'],['turnovers','Turnovers'],['personalFouls','Personal fouls']].filter(([key])=>recorded(stats[key]));
+    const quarters=box.quarters;
+    const hasQuarters=quarters && ['capital','opponent'].every(key=>Array.isArray(quarters[key]) && quarters[key].length===4 && quarters[key].every(recorded));
+    return `<section class="game-box-score" aria-labelledby="box-player-title"><div class="box-section-heading"><p>Individual game statistics</p><h3 id="box-player-title">Kahsi Morgan${Number.isInteger(box.playerNumber)?` <span>| #${box.playerNumber}</span>`:''}</h3></div>${metrics(stats)}${secondary.length?`<dl class="box-secondary">${secondary.map(([key,label])=>`<div><dt>${label}</dt><dd>${stats[key]}</dd></div>`).join('')}</dl>`:''}<h4 class="box-subheading">Shooting</h4>${shootingCards(shooting(stats))}</section>${hasQuarters?`<section class="quarter-score"><h3>Quarter-by-quarter scoring</h3><div class="quarter-scroll"><table><caption class="sr-only">Team scoring by quarter and final score</caption><thead><tr><th scope="col">Team</th>${[1,2,3,4].map(q=>`<th scope="col">Q${q}</th>`).join('')}<th scope="col">Final</th></tr></thead><tbody>${[['capital','Capital'],['opponent',game.opponent.replace(/ Wildcats$/,'')]].map(([key,label])=>`<tr><th scope="row">${escapeHTML(label)}</th>${quarters[key].map(points=>`<td>${points}</td>`).join('')}<td><strong>${game.score?.[key] ?? quarters[key].reduce((a,b)=>a+b,0)}</strong></td></tr>`).join('')}</tbody></table></div></section>`:''}`;
+  }
+  function renderSeason(games) {
+    const season=aggregate(games);
+    document.querySelectorAll('[data-season-stats]').forEach(container=>{
+      if(!season.games) {container.hidden=true;return;}
+      container.hidden=false;
+      const averages=Object.fromEntries(Object.entries(season.counts).filter(([,item])=>recorded(item.average)).map(([key,item])=>[key,item.average]));
+      const totals=Object.entries(season.counts).filter(([,item])=>recorded(item.total)).map(([key,item])=>({key,...item}));
+      const labels={points:'Points',rebounds:'Rebounds',defensiveRebounds:'Defensive rebounds',assists:'Assists',plusMinus:'Plus/minus',steals:'Steals',blocks:'Blocks',turnovers:'Turnovers',personalFouls:'Personal fouls',offensiveRebounds:'Offensive rebounds'};
+      container.innerHTML=`<div class="box-section-heading"><p>2026–27 Basketball · Recorded games</p><h2>Kahsi’s Season Stats</h2></div>${metrics(averages,true)}<p class="season-stat-note">${season.games} game${season.games===1?'':'s'} with recorded statistics${season.includesScrimmages?' · Includes scrimmages':''}. Each average uses only games where that statistic was recorded.</p><details class="season-stat-breakdown"><summary>View recorded totals &amp; shooting</summary><dl class="season-totals">${totals.map(item=>`<div><dt>${labels[item.key]}</dt><dd>${item.key==='plusMinus'?signed(item.total):number(item.total)} <small>across ${item.games} recorded game${item.games===1?'':'s'}</small></dd></div>`).join('')}</dl>${shootingCards(season.shooting)}<p class="season-stat-note">Shooting percentages use total recorded makes and attempts. Unrecorded stats are excluded.</p></details>`;
+    });
+  }
+  const api={recorded,result,shooting,aggregate,gameDetails,renderSeason};
+  if(typeof module==='object' && module.exports) module.exports=api;
+  else root.KahsiGameStats=api;
+})(typeof window!=='undefined'?window:globalThis);

@@ -3008,3 +3008,66 @@ body.schedule-dialog-open { overflow: hidden; }
 .classroom-courses .classroom-honors { grid-column: 1 / -1; font-weight: 700; }
 .classroom-courses strong { color: #254bbb; font-size: 1.1rem; }
 .honors-card .classroom-courses span { margin: 0; font-size: .75rem; line-height: 1.25; }
+
+/* Completed results and recorded game/season statistics. */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.upcoming-game .upcoming-footer .schedule-result { font-weight: 800; font-size: .88rem; }
+.upcoming-game .upcoming-footer .result-w { color: #176b3c; }
+.upcoming-game .upcoming-footer .result-l { color: #b42332; }
+.upcoming-game .upcoming-footer .result-t { color: #43536a; }
+.game-final-score { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .6rem; margin-top: 18px; font-family: Arial,sans-serif; }
+.game-final-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .12em; }
+.game-final-score > strong { font: 400 2.8rem/1 Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif; }
+.game-outcome { padding: .3rem .5rem; border-radius: 5px; font: 800 .9rem/1 Arial,sans-serif; }
+.game-outcome.result-w { color: #07552a; background: #d6f5e2; }
+.game-outcome.result-l { color: #8c1523; background: #ffe3e7; }
+.game-outcome.result-t { color: #344054; background: #e8edf4; }
+.game-box-score, .quarter-score { margin-bottom: 22px; }
+.box-section-heading p { margin: 0 0 .35rem; font: 700 .68rem/1.4 Arial,sans-serif; color: #4169e1; letter-spacing: .08em; text-transform: uppercase; }
+.box-section-heading h2, .box-section-heading h3 { margin: 0 0 14px; color: #111827; font-family: Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif; font-weight: 400; font-size: 1.9rem; }
+.box-section-heading h3 span { color: #536075; font-size: 1.15rem; white-space: nowrap; }
+.box-metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; margin: 0; }
+.box-metrics > div { display: flex; flex-direction: column-reverse; gap: 5px; padding: 14px 7px; border: 1px solid #dce3f0; border-radius: 9px; background: #f0f4ff; text-align: center; }
+.box-metrics dt { font: 700 .68rem/1.35 Arial,sans-serif; color: #4b5870; }
+.box-metrics dd { margin: 0; color: #173b92; font: 400 2.2rem/1 Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif; }
+.box-secondary { display: flex; flex-wrap: wrap; gap: .5rem 1.1rem; margin: 12px 0; }
+.box-secondary > div { display: flex; gap: .5rem; align-items: baseline; font: 400 .8rem/1.4 Arial,sans-serif; color: #4b5870; }
+.box-secondary dd { margin: 0; font-weight: 700; color: #111827; }
+.box-subheading, .quarter-score h3 { margin: 18px 0 10px; color: #111827; font: 700 .9rem/1.3 Arial,sans-serif; }
+.box-shooting { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.box-shot { min-width: 0; padding: 12px; border: 1px solid #e0e5ee; border-radius: 8px; background: white; font: 400 .78rem/1.4 Arial,sans-serif; }
+.box-shot > div { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; color: #344054; }
+.box-shot strong { color: #173b92; font-size: .95rem; }
+.box-shot small { display: block; color: #667085; margin-top: 4px; font-size: .7rem; }
+.box-shot progress { display: block; appearance: none; width: 100%; height: 7px; margin-top: 8px; border: 0; border-radius: 8px; overflow: hidden; background: #e9edf4; color: #4169e1; }
+.box-shot progress::-webkit-progress-bar { background: #e9edf4; border-radius: 8px; }
+.box-shot progress::-webkit-progress-value { background: #4169e1; border-radius: 8px; }
+.box-shot progress::-moz-progress-bar { background: #4169e1; border-radius: 8px; }
+.quarter-scroll { overflow-x: auto; border: 1px solid #e0e5ee; border-radius: 8px; }
+.quarter-score table { width: 100%; border-collapse: collapse; font: 400 .78rem/1.5 Arial,sans-serif; }
+.quarter-score th, .quarter-score td { padding: 10px 7px; text-align: center; border-bottom: 1px solid #e0e5ee; }
+.quarter-score thead { background: #edf2ff; color: #173b92; }
+.quarter-score th:first-child { text-align: left; padding-left: 12px; }
+.quarter-score tr:last-child > * { border-bottom: 0; }
+.quarter-score td:last-child { background: #f5f7fc; }
+.game-back-schedule { display: block; width: 100%; margin-top: 16px; min-height: 44px; padding: 10px; border: 1px solid #cbd4e6; border-radius: 8px; color: #284ea9; background: #f5f7fc; font: 700 .85rem/1.4 Arial,sans-serif; cursor: pointer; }
+.game-back-schedule:focus-visible, .season-stat-breakdown summary:focus-visible { outline: 3px solid #4169e1; outline-offset: 3px; }
+.season-statistics { width: min(96%,1480px); margin: 1rem auto; padding: clamp(16px,2.5vw,28px); border: 1px solid #d4ddeb; border-radius: 14px; background: white; box-shadow: 0 6px 20px #07152b09; }
+.season-statistics[hidden] { display: none; }
+.season-stat-note { color: #5b667a; font: 400 .78rem/1.6 Arial,sans-serif; margin: 12px 0 0; }
+.season-stat-breakdown { margin-top: 14px; border-top: 1px solid #e0e5ee; }
+.season-stat-breakdown summary { padding: 14px 0 4px; color: #294da6; cursor: pointer; font: 700 .85rem/1.5 Arial,sans-serif; }
+.season-totals { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin: 14px 0; font: 400 .8rem/1.5 Arial,sans-serif; }
+.season-totals dt { color: #5b667a; }
+.season-totals dd { margin: 0; font-weight: 800; }
+.season-totals small { display: block; font-weight: 400; color: #667085; }
+@media(max-width:600px) {
+  .box-metrics { gap: 5px; }
+  .box-metrics > div { padding: 12px 4px; }
+  .box-metrics dd { font-size: 1.9rem; }
+  .box-metrics dt { font-size: .6rem; }
+  .box-shot { padding: 10px; }
+  .box-shot > div { flex-wrap: wrap; gap: 2px 6px; }
+  .season-totals { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .box-section-heading h2 { font-size: 1.7rem; }
+}
