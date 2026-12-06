@@ -464,6 +464,7 @@ window.KAHSI_BASKETBALL_SCHEDULE = [
     else if (!event.shiftKey && document.activeElement===last) { event.preventDefault(); first?.focus(); }
   });
   dialog.addEventListener('close',()=>{
+    dialog.querySelector('video')?.pause?.();
     stopAttendance?.();
     stopAttendance = null;
     if (calendarURL) { URL.revokeObjectURL(calendarURL); calendarURL=null; }

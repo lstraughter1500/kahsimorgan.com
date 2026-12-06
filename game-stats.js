@@ -1,6 +1,15 @@
 /* Recorded box scores only. Null means unrecorded, never a zero contribution. */
 (function (root) {
   const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  // One video reference for the highlights page and this game's box score.
+  const gameVideos = {
+    '2026-12-04-logan': { src: 'assets/basketball-logan-2026-12-05-highlights.mp4', poster: 'assets/basketball-logan-2026-12-05-poster.jpg', url: 'https://www.instagram.com/reel/DglNxNSS0ny/', title: 'Capital vs. Logan · December 5, 2026' }
+  };
+  function gameHighlights(gameId, showHeading = true) {
+    const video = gameVideos[gameId];
+    if (!video) return '';
+    return `<section class="game-reel">${showHeading?'<h3 class="box-subheading">Game Highlights</h3>':''}<figure class="basketball-highlight-video" style="width:min(100%,400px);margin:12px auto"><video controls playsinline preload="none" poster="${video.poster}" aria-label="${escapeHTML(video.title)}"><source src="${video.src}" type="video/mp4">Your browser does not support embedded video. <a href="${video.src}">Watch the video</a>.</video><figcaption><strong>${escapeHTML(video.title)}</strong><a style="color:#dbe7ff" href="${video.url}" target="_blank" rel="noopener noreferrer">View original on Instagram ↗</a></figcaption></figure></section>`;
+  }
   const recorded = value => typeof value === 'number' && Number.isFinite(value);
   const countingFields = ['points','rebounds','defensiveRebounds','assists','plusMinus','steals','blocks','turnovers','personalFouls','offensiveRebounds'];
   const pairs = [['fieldGoals','fieldGoalsMade','fieldGoalsAttempted'],['threePointers','threePointersMade','threePointersAttempted'],['freeThrows','freeThrowsMade','freeThrowsAttempted']];
@@ -56,7 +65,7 @@
     const secondary=[['defensiveRebounds','Defensive rebounds'],['offensiveRebounds','Offensive rebounds'],['steals','Steals'],['blocks','Blocks'],['turnovers','Turnovers'],['personalFouls','Personal fouls']].filter(([key])=>recorded(stats[key]));
     const quarters=box.quarters;
     const hasQuarters=quarters && ['capital','opponent'].every(key=>Array.isArray(quarters[key]) && quarters[key].length===4 && quarters[key].every(recorded));
-    return `<section class="game-box-score" aria-labelledby="box-player-title"><div class="box-section-heading"><p>Individual game statistics</p><h3 id="box-player-title">Kahsi Morgan${Number.isInteger(box.playerNumber)?` <span>| #${box.playerNumber}</span>`:''}</h3></div>${metrics(stats)}${secondary.length?`<dl class="box-secondary">${secondary.map(([key,label])=>`<div><dt>${label}</dt><dd>${stats[key]}</dd></div>`).join('')}</dl>`:''}<h4 class="box-subheading">Shooting</h4>${shootingCards(shooting(stats))}</section>${hasQuarters?`<section class="quarter-score"><h3>Quarter-by-quarter scoring</h3><div class="quarter-scroll"><table><caption class="sr-only">Team scoring by quarter and final score</caption><thead><tr><th scope="col">Team</th>${[1,2,3,4].map(q=>`<th scope="col">Q${q}</th>`).join('')}<th scope="col">Final</th></tr></thead><tbody>${[['capital','Capital'],['opponent',game.opponent.replace(/ Wildcats$/,'')]].map(([key,label])=>`<tr><th scope="row">${escapeHTML(label)}</th>${quarters[key].map(points=>`<td>${points}</td>`).join('')}<td><strong>${game.score?.[key] ?? quarters[key].reduce((a,b)=>a+b,0)}</strong></td></tr>`).join('')}</tbody></table></div></section>`:''}`;
+    return `<section class="game-box-score" aria-labelledby="box-player-title"><div class="box-section-heading"><p>Individual game statistics</p><h3 id="box-player-title">Kahsi Morgan${Number.isInteger(box.playerNumber)?` <span>| #${box.playerNumber}</span>`:''}</h3></div>${metrics(stats)}${secondary.length?`<dl class="box-secondary">${secondary.map(([key,label])=>`<div><dt>${label}</dt><dd>${stats[key]}</dd></div>`).join('')}</dl>`:''}<h4 class="box-subheading">Shooting</h4>${shootingCards(shooting(stats))}</section>${hasQuarters?`<section class="quarter-score"><h3>Quarter-by-quarter scoring</h3><div class="quarter-scroll"><table><caption class="sr-only">Team scoring by quarter and final score</caption><thead><tr><th scope="col">Team</th>${[1,2,3,4].map(q=>`<th scope="col">Q${q}</th>`).join('')}<th scope="col">Final</th></tr></thead><tbody>${[['capital','Capital'],['opponent',game.opponent.replace(/ Wildcats$/,'')]].map(([key,label])=>`<tr><th scope="row">${escapeHTML(label)}</th>${quarters[key].map(points=>`<td>${points}</td>`).join('')}<td><strong>${game.score?.[key] ?? quarters[key].reduce((a,b)=>a+b,0)}</strong></td></tr>`).join('')}</tbody></table></div></section>`:''}` + gameHighlights(game.id);
   }
   function renderSeason(games) {
     const season=aggregate(games);
@@ -69,7 +78,7 @@
       container.innerHTML=`<div class="box-section-heading"><p>2026–27 Basketball · Recorded games</p><h2>Kahsi’s Season Stats</h2></div>${metrics(averages,true)}<p class="season-stat-note">${season.games} game${season.games===1?'':'s'} with recorded statistics${season.includesScrimmages?' · Includes scrimmages':''}. Each average uses only games where that statistic was recorded.</p><details class="season-stat-breakdown"><summary>View recorded totals &amp; shooting</summary><dl class="season-totals">${totals.map(item=>`<div><dt>${labels[item.key]}</dt><dd>${item.key==='plusMinus'?signed(item.total):number(item.total)} <small>across ${item.games} recorded game${item.games===1?'':'s'}</small></dd></div>`).join('')}</dl>${shootingCards(season.shooting)}<p class="season-stat-note">Shooting percentages use total recorded makes and attempts. Unrecorded stats are excluded.</p></details>`;
     });
   }
-  const api={recorded,result,shooting,aggregate,gameDetails,renderSeason};
+  const api={recorded,result,shooting,aggregate,gameDetails,renderSeason,gameHighlights,videoForGame: id => gameVideos[id]};
   if(typeof module==='object' && module.exports) module.exports=api;
   else root.KahsiGameStats=api;
 })(typeof window!=='undefined'?window:globalThis);

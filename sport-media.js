@@ -419,6 +419,9 @@
   }
 };
 
+  const loganVideo = window.KahsiGameStats?.videoForGame('2026-12-04-logan');
+  if (loganVideo) media.basketball.films.find(film => film.id === 'game-film').clips.push(loganVideo);
+
   const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (char) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
