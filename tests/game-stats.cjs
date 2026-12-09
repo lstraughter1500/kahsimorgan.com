@@ -41,7 +41,7 @@ class TestDate extends Date {static now(){return Date.parse('2026-12-05T09:00:00
 const document={querySelectorAll:s=>s==='[data-basketball-schedule]'?[all,upcoming]:[],createElement:()=>dialog,body:{append(){}},addEventListener(){}};
 vm.runInNewContext(source,{window:{KahsiGameStats:{...api,renderSeason(){}},setInterval(){}},document,Intl,Date:TestDate,TextEncoder,encodeURIComponent});
 assert(all.innerHTML.includes('W 72–54'));assert(all.innerHTML.includes('View Game Stats'));assert(!upcoming.innerHTML.includes(logan.id));
-assert(upcoming.innerHTML.includes('3:30 PM ET'));assert.equal((upcoming.innerHTML.match(/data-game-id=/g)||[]).length,5);
+assert(upcoming.innerHTML.includes('3:00 PM ET'));assert.equal((upcoming.innerHTML.match(/data-game-id=/g)||[]).length,5);
 const expected=['game-stats.js','basketball-schedule.js','event-countdown.js','styles.css','basketball-schedule.html','index.html'];
 for(const file of expected)assert.equal(fs.readFileSync(file,'utf8'),fs.readFileSync('dist/'+file,'utf8'));
 console.log('PASS: single updated Logan fixture, final W/L states, exact box score and quarters, omitted missing stats, per-stat denominators, true recorded zero, weighted shooting/eFG, upcoming exclusion, scheduled times, and matching deployment files.');
@@ -59,7 +59,7 @@ assert(modal.open);assert(modal.innerHTML.includes('12:30 PM ET'));assert(modal.
 assert(!modal.innerHTML.includes('game-rsvp-button'));assert(!modal.innerHTML.includes('Add to Calendar'));assert.equal(attaches,0);
 for(const provider of ['google.com/maps/dir','maps.apple.com','waze.com/ul'])assert(modal.innerHTML.includes(provider));
 cardHandlers['.game-back-schedule:click']();assert(!modal.open);assert(focused.includes(logan.id));
-open('2026-12-12-3');assert(modal.innerHTML.includes('3:30 PM ET'));assert(modal.innerHTML.includes('game-rsvp-button'));assert(modal.innerHTML.includes('Add to Calendar'));assert.equal(attaches,1);
+open('2026-12-12-3');assert(modal.innerHTML.includes('3:00 PM ET'));assert(modal.innerHTML.includes('game-rsvp-button'));assert(modal.innerHTML.includes('Add to Calendar'));assert.equal(attaches,1);
 modal.close();assert.equal(stops,1);
 // A final record does not trigger the countdown, even before its scheduled time.
 const nodes=Object.fromEntries(['.countdown-section','[data-next-event-title]','[data-next-event-details]','[data-countdown-days]','[data-countdown-hours]','[data-countdown-minutes]','[data-countdown-seconds]'].map(key=>[key,{textContent:'',classList:{toggle(){},add(){},remove(){}},setAttribute(){}}]));

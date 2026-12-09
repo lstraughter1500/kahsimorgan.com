@@ -126,7 +126,7 @@ window.KAHSI_BASKETBALL_SCHEDULE = [
   {
     "id": "2026-12-12-3",
     "date": "2026-12-12",
-    "startTime": "2026-12-12T15:30:00-05:00",
+    "startTime": "2026-12-12T15:00:00-05:00",
     "opponent": "Charleston Catholic",
     "title": "at Charleston Catholic",
     "kind": "Away",
