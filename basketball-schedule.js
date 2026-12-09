@@ -505,6 +505,7 @@ window.KAHSI_BASKETBALL_SCHEDULE = [
   });
   dialog.addEventListener('close',()=>{
     dialog.querySelector('video')?.pause?.();
+    dialog.querySelector('[data-game-youtube]')?.removeAttribute?.('src');
     stopAttendance?.();
     stopAttendance = null;
     if (calendarURL) { URL.revokeObjectURL(calendarURL); calendarURL=null; }

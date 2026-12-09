@@ -3,11 +3,14 @@
   const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   // One video reference for the highlights page and this game's box score.
   const gameVideos = {
+    '2026-12-08-2': { embed: 'https://www.youtube.com/embed/q2r_ZMTrnSs?si=j_h9oB49WQTVanPx&start=2341', url: 'https://www.youtube.com/watch?v=q2r_ZMTrnSs&t=2341s', title: 'Capital at Greenbrier East — December 8, 2026' },
     '2026-12-04-logan': { src: 'assets/basketball-logan-2026-12-05-highlights.mp4', poster: 'assets/basketball-logan-2026-12-05-poster.jpg', url: 'https://www.instagram.com/reel/DglNxNSS0ny/', title: 'Capital vs. Logan · December 5, 2026' }
   };
   function gameHighlights(gameId, showHeading = true) {
     const video = gameVideos[gameId];
     if (!video) return '';
+    if (video.embed) return `<section class="game-reel" style="margin-bottom:22px"><h3 class="box-subheading">Watch Full Game</h3><div style="position:relative;aspect-ratio:16/9"><iframe data-game-youtube src="${escapeHTML(video.embed)}" title="${escapeHTML(video.title)} — Full Game" width="560" height="315" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:8px" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><p class="game-no-venue" style="margin-top:8px"><a href="${escapeHTML(video.url)}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a> · Starts at 39:01</p></section>`;
+
     return `<section class="game-reel">${showHeading?'<h3 class="box-subheading">Game Highlights</h3>':''}<figure class="basketball-highlight-video" style="width:min(100%,400px);margin:12px auto"><video controls playsinline preload="none" poster="${video.poster}" aria-label="${escapeHTML(video.title)}"><source src="${video.src}" type="video/mp4">Your browser does not support embedded video. <a href="${video.src}">Watch the video</a>.</video><figcaption><strong>${escapeHTML(video.title)}</strong><a style="color:#dbe7ff" href="${video.url}" target="_blank" rel="noopener noreferrer">View original on Instagram ↗</a></figcaption></figure></section>`;
   }
   const recorded = value => typeof value === 'number' && Number.isFinite(value);
