@@ -81,7 +81,47 @@ window.KAHSI_BASKETBALL_SCHEDULE = [
     "event": "",
     "note": "",
     "venue": "Greenbrier East High School Gymnasium",
-    "address": "273 Spartan Lane, Lewisburg, WV 24901"
+    "address": "273 Spartan Lane, Lewisburg, WV 24901",
+    "status": "final",
+    "score": {
+      "capital": 55,
+      "opponent": 53
+    },
+    "boxScore": {
+      "playerNumber": 3,
+      "stats": {
+        "points": 13,
+        "rebounds": 3,
+        "assists": 3,
+        "steals": 2,
+        "plusMinus": 11,
+        "defensiveRebounds": 3,
+        "personalFouls": 3,
+        "fieldGoalsMade": 3,
+        "fieldGoalsAttempted": 11,
+        "twoPointersMade": 1,
+        "twoPointersAttempted": 1,
+        "threePointersMade": 2,
+        "threePointersAttempted": 10,
+        "freeThrowsMade": 5,
+        "freeThrowsAttempted": 8
+      },
+      "quarters": {
+        "capital": [
+          12,
+          8,
+          17,
+          18
+        ],
+        "opponent": [
+          4,
+          18,
+          14,
+          17
+        ]
+      },
+      "highlights": "Second-leading scorer, team-high +11 plus/minus, and tied for the team lead in assists."
+    }
   },
   {
     "id": "2026-12-12-3",
