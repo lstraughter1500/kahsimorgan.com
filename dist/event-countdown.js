@@ -40,7 +40,7 @@
   // The schedule and countdown share the basketball fixtures from basketball-schedule.js.
   const basketballEvents = window.KAHSI_BASKETBALL_SCHEDULE || [];
   // Dates without confirmed tip-off times must never create a midnight countdown.
-  basketballEvents.filter(event => event.status !== 'final' && event.startTime && Number.isFinite(Date.parse(event.startTime)))
+  basketballEvents.filter(event => !['final','canceled'].includes(event.status) && event.startTime && Number.isFinite(Date.parse(event.startTime)))
     .forEach(event => events.push({ ...event, date: event.startTime, details: `${event.kind} · ${event.venue || event.event}`, sport: "basketball" }));
   events.sort((a, b) => new Date(a.date) - new Date(b.date));
   const firstBasketballEvent = events.find((event) => event.sport === "basketball");
