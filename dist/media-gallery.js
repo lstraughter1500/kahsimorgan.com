@@ -19,7 +19,7 @@
     <div class="gallery-thumbnails" aria-label="All album photos"></div>
     <div class="gallery-photo-actions">
       <button class="button primary gallery-save" type="button">Share / Save Photo</button>
-      <a class="button secondary gallery-download" download>Download Photo</a>
+      <a class="gallery-download" download hidden aria-hidden="true" tabindex="-1"></a>
     </div>
     <p class="mobile-save-instruction" role="status">On your phone, use Share / Save Photo or press and hold the image to save.</p>
   `;
@@ -83,7 +83,7 @@
         saveInstruction.textContent = 'Photo download started. On your phone, you can also press and hold the photo and choose Save Image.';
       }
     } catch (error) {
-      if (error.name !== 'AbortError') saveInstruction.textContent = 'Unable to share this photo. Try Download Photo, or press and hold the photo to save.';
+      if (error.name !== 'AbortError') saveInstruction.textContent = 'Unable to share this photo. Please press and hold the photo to save, or try again.';
     } finally {
       saveButton.disabled = false;
     }
