@@ -3110,3 +3110,10 @@ body.schedule-dialog-open { overflow: hidden; }
 .thanks-carousel:focus-within .thanks-track { animation-play-state: paused; }
 .thanks-controls { flex-wrap: wrap; }
 @media (prefers-reduced-motion: reduce) { .thanks-view-all { display: inline-block; } }
+
+/* Keep photo actions readable against their own button backgrounds. */
+.gallery-photo-actions .gallery-download,
+.gallery-photo-actions .gallery-download:visited { background: #fff; color: #101b2d; }
+.gallery-photo-actions .gallery-download:hover { background: #e5edff; color: #101b2d; }
+.gallery-photo-actions .gallery-save { background: #0754c9; color: #fff; }
+.gallery-photo-actions .button:focus-visible { outline: 3px solid #9cc6ff; outline-offset: 3px; }
