@@ -431,8 +431,9 @@
   document.querySelectorAll('[data-gallery-sport]').forEach((gallery) => {
     const collection = media[gallery.dataset.gallerySport];
     if (!collection) return;
+    // New basketball albums go first; keep that order in the gallery and viewer.
     if (gallery.dataset.gallerySport === 'basketball') {
-      collection.photos.push(...(window.KahsiGameStats?.photosForGame('2026-12-08-2') || []).filter(photo => !collection.photos.some(existing => existing.src === photo.src)));
+      collection.photos.unshift(...(window.KahsiGameStats?.photosForGame('2026-12-08-2') || []).filter(photo => !collection.photos.some(existing => existing.src === photo.src)));
     }
     gallery.innerHTML = collection.photos.map((photo) => `
       <figure><img src="${escapeHTML(photo.thumbnail || photo.src)}" data-full-src="${escapeHTML(photo.src)}" alt="${escapeHTML(photo.alt)}" loading="lazy"></figure>

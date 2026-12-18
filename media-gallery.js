@@ -156,13 +156,14 @@
 
   galleries.forEach((gallery) => {
     const showAllButton = gallery.parentElement.querySelector("[data-gallery-show-all]");
-    const shuffledFigures = shuffle(Array.from(gallery.querySelectorAll("figure")));
+    const allFigures = Array.from(gallery.querySelectorAll("figure"));
+    const galleryFigures = gallery.dataset.gallerySport === "basketball" ? allFigures : shuffle(allFigures);
     const defaultLimit = window.matchMedia("(max-width: 760px)").matches ? 3 : 6;
     const featuredSrc = window.kahsiFeaturedProfileImages?.[gallery.dataset.gallerySport];
     const matchingFeatured = (figure) => figure.querySelector("img")?.getAttribute("src") === featuredSrc;
-    const figures = featuredSrc && shuffledFigures.length > defaultLimit
-      ? shuffledFigures.filter((figure) => !matchingFeatured(figure)).concat(shuffledFigures.filter(matchingFeatured))
-      : shuffledFigures;
+    const figures = gallery.dataset.gallerySport !== "basketball" && featuredSrc && galleryFigures.length > defaultLimit
+      ? galleryFigures.filter((figure) => !matchingFeatured(figure)).concat(galleryFigures.filter(matchingFeatured))
+      : galleryFigures;
     const images = figures.map((figure) => figure.querySelector("img")).filter(Boolean).map(image => ({src: image.dataset.fullSrc || image.src, thumbnail: image.src, alt: image.alt}));
     const defaultCount = Math.min(defaultLimit, figures.length);
 
