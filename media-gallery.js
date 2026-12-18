@@ -154,7 +154,7 @@
     if (photos?.length) openLightbox(photos, Number(trigger.dataset.photoIndex) || 0);
   });
 
-  galleries.forEach((gallery) => {
+  galleries.forEach((gallery, galleryIndex) => {
     const showAllButton = gallery.parentElement.querySelector("[data-gallery-show-all]");
     const allFigures = Array.from(gallery.querySelectorAll("figure"));
     const galleryFigures = gallery.dataset.gallerySport === "basketball" ? allFigures : shuffle(allFigures);
@@ -186,12 +186,47 @@
     });
 
     if (showAllButton && figures.length > defaultCount) {
+      const collectionDialog = document.createElement('dialog');
+      collectionDialog.className = 'highlights-dialog photo-gallery-dialog';
+      collectionDialog.id = `photo-gallery-${galleryIndex}`;
+      collectionDialog.setAttribute('aria-labelledby', `photo-gallery-title-${galleryIndex}`);
+      collectionDialog.innerHTML = `<div class="highlights-dialog-header"><h2 id="photo-gallery-title-${galleryIndex}">Photo Gallery</h2><button class="button secondary" type="button" data-photos-close>Close</button></div><div class="photo-gallery-grid"></div>`;
+      document.body.append(collectionDialog);
+      const collectionGrid = collectionDialog.querySelector('.photo-gallery-grid');
+      const collectionClose = collectionDialog.querySelector('[data-photos-close]');
       showAllButton.hidden = false;
-      showAllButton.addEventListener("click", () => {
-        figures.forEach((figure) => {
-          figure.hidden = false;
-        });
-        showAllButton.hidden = true;
+      showAllButton.setAttribute('aria-haspopup', 'dialog');
+      showAllButton.setAttribute('aria-controls', collectionDialog.id);
+      showAllButton.addEventListener('click', () => {
+        if (!collectionGrid.childElementCount) {
+          images.forEach((image, index) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.setAttribute('aria-label', `Open photo ${index + 1}: ${image.alt}`);
+            button.setAttribute('aria-haspopup', 'dialog');
+            const preview = document.createElement('img');
+            preview.src = image.thumbnail;
+            preview.alt = image.alt;
+            preview.loading = 'lazy';
+            button.append(preview);
+            button.addEventListener('click', () => openLightbox(images, index));
+            collectionGrid.append(button);
+          });
+        }
+        collectionDialog.showModal();
+        collectionDialog.scrollTop = 0;
+        document.body.classList.add('photo-gallery-open');
+        collectionClose.focus();
+      });
+      collectionClose.addEventListener('click', () => collectionDialog.close());
+      collectionDialog.addEventListener('click', event => {
+        if (event.target !== collectionDialog) return;
+        const bounds = collectionDialog.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) collectionDialog.close();
+      });
+      collectionDialog.addEventListener('close', () => {
+        document.body.classList.remove('photo-gallery-open');
+        showAllButton.focus({preventScroll:true});
       });
     }
   });
