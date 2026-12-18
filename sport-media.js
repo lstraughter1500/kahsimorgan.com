@@ -444,6 +444,8 @@
     const sport = container.dataset.sportFilms;
     const collection = media[sport];
     if (!collection) return;
+    const fullGame = sport === 'basketball' ? window.KahsiGameStats?.videoForGame('2026-12-08-2') : null;
+    const fullGameSection = fullGame ? `<section class="sport-detail-section media-section" id="full-game-film"><div class="section-heading"><p>Basketball</p><h2>Full Game Film</h2></div><h3 class="box-subheading">${escapeHTML(fullGame.title)}</h3>${window.KahsiGameStats.gameHighlights('2026-12-08-2', false)}</section>` : '';
     const filmSections = collection.films.filter((film) => film.clips.length).map((film) => {
       const headingId = `${sport}-${film.id}-all-title`;
       return `
@@ -474,7 +476,7 @@
         </section>
       `;
     }).join('');
-    container.innerHTML = filmSections + `
+    container.innerHTML = fullGameSection + filmSections + `
       <section class="sport-detail-section media-section">
         ${filmSections ? '' : `<div class="section-heading"><p>${collection.label} Film</p><h2>Highlight Videos</h2></div>`}
         <div class="video-link-grid">
