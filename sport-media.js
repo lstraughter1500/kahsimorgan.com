@@ -419,8 +419,10 @@
   }
 };
 
-  const loganVideo = window.KahsiGameStats?.videoForGame('2026-12-04-logan');
-  if (loganVideo) media.basketball.films.find(film => film.id === 'game-film').clips.push(loganVideo);
+  ['2026-12-04-logan','2026-12-15-4'].forEach(gameId => {
+    const video = window.KahsiGameStats?.videoForGame(gameId);
+    if (video) media.basketball.films.find(film => film.id === 'game-film').clips.push(video);
+  });
 
   const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (char) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -429,8 +431,11 @@
   document.querySelectorAll('[data-gallery-sport]').forEach((gallery) => {
     const collection = media[gallery.dataset.gallerySport];
     if (!collection) return;
+    if (gallery.dataset.gallerySport === 'basketball') {
+      collection.photos.push(...(window.KahsiGameStats?.photosForGame('2026-12-08-2') || []).filter(photo => !collection.photos.some(existing => existing.src === photo.src)));
+    }
     gallery.innerHTML = collection.photos.map((photo) => `
-      <figure><img src="${escapeHTML(photo.src)}" alt="${escapeHTML(photo.alt)}" loading="lazy"></figure>
+      <figure><img src="${escapeHTML(photo.thumbnail || photo.src)}" data-full-src="${escapeHTML(photo.src)}" alt="${escapeHTML(photo.alt)}" loading="lazy"></figure>
     `).join('');
   });
 

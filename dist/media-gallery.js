@@ -1,21 +1,27 @@
 (() => {
   const galleries = Array.from(document.querySelectorAll("[data-random-gallery]"));
 
-  if (!galleries.length) {
+  if (!galleries.length && !window.KahsiGameStats) {
     return;
   }
 
   const dialog = document.createElement("dialog");
   dialog.className = "gallery-lightbox";
+  dialog.setAttribute("aria-label", "Photo viewer");
   dialog.innerHTML = `
+    <p class="gallery-counter" aria-live="polite"></p>
     <button class="gallery-close" type="button" aria-label="Close image viewer">Close</button>
     <button class="gallery-arrow gallery-arrow-prev" type="button" aria-label="Previous image">&lsaquo;</button>
     <figure>
       <img alt="">
     </figure>
     <button class="gallery-arrow gallery-arrow-next" type="button" aria-label="Next image">&rsaquo;</button>
-    <button class="button primary gallery-save" type="button">Save Image</button>
-    <p class="mobile-save-instruction">Press and hold the image to save it.</p>
+    <div class="gallery-thumbnails" aria-label="All album photos"></div>
+    <div class="gallery-photo-actions">
+      <button class="button primary gallery-save" type="button">Share / Save Photo</button>
+      <a class="button secondary gallery-download" download>Download Photo</a>
+    </div>
+    <p class="mobile-save-instruction" role="status">On your phone, use Share / Save Photo or press and hold the image to save.</p>
   `;
   document.body.append(dialog);
 
@@ -24,6 +30,11 @@
   const prevButton = dialog.querySelector(".gallery-arrow-prev");
   const nextButton = dialog.querySelector(".gallery-arrow-next");
   const saveButton = dialog.querySelector(".gallery-save");
+  const counter = dialog.querySelector('.gallery-counter');
+  const downloadLink = dialog.querySelector('.gallery-download');
+  const thumbnails = dialog.querySelector('.gallery-thumbnails');
+  const saveInstruction = dialog.querySelector('.mobile-save-instruction');
+  let returnFocus;
   let activeImages = [];
   let activeIndex = 0;
 
@@ -49,56 +60,56 @@
 
     lightboxImage.src = image.src;
     lightboxImage.alt = image.alt;
-  };
-
-  const downloadImage = (image) => {
-    const opened = window.open(image.src, "_blank", "noopener");
-
-    if (!opened) {
-      window.location.href = image.src;
-    }
+    counter.textContent = `${activeIndex + 1} / ${activeImages.length}`;
+    downloadLink.href = image.src;
+    downloadLink.download = filenameFromSrc(image.src);
+    saveInstruction.textContent = 'On your phone, use Share / Save Photo or press and hold the image to save.';
+    thumbnails.querySelectorAll('button').forEach((button, index) => button.setAttribute('aria-pressed', String(index === activeIndex)));
   };
 
   const saveImage = async () => {
     const image = activeImages[activeIndex];
-
-    if (!image) {
-      return;
-    }
-
+    if (!image || saveButton.disabled) return;
+    saveButton.disabled = true;
     try {
       const response = await fetch(image.src);
+      if (!response.ok) throw new Error('Photo unavailable');
       const blob = await response.blob();
-      const file = new File([blob], filenameFromSrc(image.src), { type: blob.type || "image/jpeg" });
-
+      const file = new File([blob], filenameFromSrc(image.src), { type: blob.type || 'image/jpeg' });
       if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({
-          files: [file],
-          title: "Kahsi Morgan photo"
-        });
-        return;
-      }
-
-      if (navigator.share) {
-        await navigator.share({
-          title: "Kahsi Morgan photo",
-          url: image.src
-        });
-        return;
+        await navigator.share({ files: [file], title: 'Kahsi Morgan photo' });
+      } else {
+        downloadLink.click();
+        saveInstruction.textContent = 'Photo download started. On your phone, you can also press and hold the photo and choose Save Image.';
       }
     } catch (error) {
-      // Fall back to browser download below.
+      if (error.name !== 'AbortError') saveInstruction.textContent = 'Unable to share this photo. Try Download Photo, or press and hold the photo to save.';
+    } finally {
+      saveButton.disabled = false;
     }
-
-    downloadImage(image);
   };
 
   const openLightbox = (images, index) => {
+    returnFocus = document.activeElement;
     activeImages = images;
+    thumbnails.replaceChildren();
+    images.forEach((image, photoIndex) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-label', `View photo ${photoIndex + 1}`);
+      const thumb = document.createElement('img');
+      thumb.src = image.thumbnail || image.src;
+      thumb.alt = '';
+      thumb.loading = 'lazy';
+      button.append(thumb);
+      button.addEventListener('click', () => { activeIndex = photoIndex; updateLightbox(); });
+      thumbnails.append(button);
+    });
     activeIndex = index;
     updateLightbox();
     document.body.classList.add("gallery-lightbox-open");
     dialog.showModal();
+    closeButton.focus();
   };
 
   const moveLightbox = (direction) => {
@@ -113,6 +124,7 @@
 
   dialog.addEventListener("close", () => {
     document.body.classList.remove("gallery-lightbox-open");
+    returnFocus?.focus();
   });
 
   dialog.addEventListener("click", (event) => {
@@ -135,6 +147,13 @@
     }
   });
 
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest('[data-game-photo]');
+    if (!trigger) return;
+    const photos = window.KahsiGameStats?.photosForGame(trigger.dataset.gamePhoto);
+    if (photos?.length) openLightbox(photos, Number(trigger.dataset.photoIndex) || 0);
+  });
+
   galleries.forEach((gallery) => {
     const showAllButton = gallery.parentElement.querySelector("[data-gallery-show-all]");
     const shuffledFigures = shuffle(Array.from(gallery.querySelectorAll("figure")));
@@ -144,7 +163,7 @@
     const figures = featuredSrc && shuffledFigures.length > defaultLimit
       ? shuffledFigures.filter((figure) => !matchingFeatured(figure)).concat(shuffledFigures.filter(matchingFeatured))
       : shuffledFigures;
-    const images = figures.map((figure) => figure.querySelector("img")).filter(Boolean);
+    const images = figures.map((figure) => figure.querySelector("img")).filter(Boolean).map(image => ({src: image.dataset.fullSrc || image.src, thumbnail: image.src, alt: image.alt}));
     const defaultCount = Math.min(defaultLimit, figures.length);
 
     figures.forEach((figure, index) => {
@@ -154,7 +173,7 @@
       figure.setAttribute("role", "button");
       figure.setAttribute("aria-label", "Open photo");
 
-      const openCurrentImage = () => openLightbox(images, images.indexOf(figure.querySelector("img")));
+      const openCurrentImage = () => openLightbox(images, figures.indexOf(figure));
 
       figure.addEventListener("click", openCurrentImage);
       figure.addEventListener("keydown", (event) => {

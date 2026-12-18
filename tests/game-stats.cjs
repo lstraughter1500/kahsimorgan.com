@@ -19,9 +19,9 @@ assert.equal(shooting.freeThrows.percentage,75);
 assert.equal(shooting.effectiveFieldGoals.percentage.toFixed(1),'78.6');
 for(const team of ['capital','opponent'])assert.equal(logan.boxScore.quarters[team].reduce((a,b)=>a+b),logan.score[team]);
 let season=api.aggregate(games);
-assert.equal(season.games,2);assert.equal(season.counts.points.total,27);assert.equal(season.counts.points.average,13.5);
+assert.equal(season.games,3);assert.equal(season.counts.points.total,52);assert.equal(season.counts.points.average,52/3);
 for(const key of ['steals','blocks','turnovers','personalFouls','offensiveRebounds']){
- assert.equal(stats[key],null);if(['steals','personalFouls'].includes(key)){assert.equal(season.counts[key].total,key==='steals'?2:3);assert.equal(season.counts[key].games,1);}else {assert.equal(season.counts[key].total,null);assert.equal(season.counts[key].games,0);}
+ assert.equal(stats[key],null);const totals={steals:[4,2],personalFouls:[7,2],offensiveRebounds:[1,1]};if(totals[key]){assert.equal(season.counts[key].total,totals[key][0]);assert.equal(season.counts[key].games,totals[key][1]);}else {assert.equal(season.counts[key].total,null);assert.equal(season.counts[key].games,0);}
 }
 const html=api.gameDetails(logan);
 for(const text of ['#3','71.4%','33.3%','75%','78.6%','+24','Defensive rebounds','Quarter-by-quarter'])assert(html.includes(text),text);
@@ -59,12 +59,12 @@ assert(modal.open);assert(modal.innerHTML.includes('12:30 PM ET'));assert(modal.
 assert(!modal.innerHTML.includes('game-rsvp-button'));assert(!modal.innerHTML.includes('Add to Calendar'));assert.equal(attaches,0);
 for(const provider of ['google.com/maps/dir','maps.apple.com','waze.com/ul'])assert(modal.innerHTML.includes(provider));
 cardHandlers['.game-back-schedule:click']();assert(!modal.open);assert(focused.includes(logan.id));
-open('2026-12-15-4');assert(modal.innerHTML.includes('7:00 PM ET'));assert(modal.innerHTML.includes('game-rsvp-button'));assert(modal.innerHTML.includes('Add to Calendar'));assert.equal(attaches,1);
+open('2026-12-18-5');assert(modal.innerHTML.includes('8:00 PM ET'));assert(modal.innerHTML.includes('game-rsvp-button'));assert(modal.innerHTML.includes('Add to Calendar'));assert.equal(attaches,1);
 modal.close();assert.equal(stops,1);
 // A final record does not trigger the countdown, even before its scheduled time.
 const nodes=Object.fromEntries(['.countdown-section','[data-next-event-title]','[data-next-event-details]','[data-countdown-days]','[data-countdown-hours]','[data-countdown-minutes]','[data-countdown-seconds]'].map(key=>[key,{textContent:'',classList:{toggle(){},add(){},remove(){}},setAttribute(){}}]));
 vm.runInNewContext(fs.readFileSync('event-countdown.js','utf8'),{window:{KAHSI_BASKETBALL_SCHEDULE:games,setInterval(){}},document:{querySelector:key=>nodes[key] || null},Date:TestDate});
-assert.equal(nodes['[data-next-event-title]'].textContent,'vs Parkersburg South');
+assert.equal(nodes['[data-next-event-title]'].textContent,'vs North Marion');
 console.log('PASS: final popup includes stats/time/maps with a working return button and restored focus; upcoming popup retains calendar/attendance; completed Logan is excluded from countdown.');
 
 const greenbrier=games.find(g=>g.id==='2026-12-08-2');
@@ -73,12 +73,12 @@ assert.equal(api.result(greenbrier).label,'W 55–53');
 const greenShots=api.shooting(greenbrier.boxScore.stats);
 for(const [key,expected] of [['fieldGoals','27.3'],['twoPointers','100.0'],['threePointers','20.0'],['freeThrows','62.5']])assert.equal(greenShots[key].percentage.toFixed(1),expected);
 const combined=api.aggregate(games);
-assert.equal(combined.counts.points.average,13.5);assert.equal(combined.counts.rebounds.average,2.5);assert.equal(combined.counts.assists.average,3);assert.equal(combined.counts.plusMinus.average,17.5);
-assert.equal(combined.counts.defensiveRebounds.total,5);assert.equal(combined.counts.personalFouls.games,1);assert.equal(combined.counts.personalFouls.average,3);
-assert.equal(combined.shooting.fieldGoals.made,8);assert.equal(combined.shooting.fieldGoals.attempted,18);
-assert.equal(combined.shooting.threePointers.made,3);assert.equal(combined.shooting.threePointers.attempted,13);
-assert.equal(combined.shooting.freeThrows.made,8);assert.equal(combined.shooting.freeThrows.attempted,12);
-assert.equal(combined.shooting.twoPointers.games,1);
+assert.equal(combined.counts.points.average,52/3);assert.equal(combined.counts.rebounds.average,3);assert.equal(combined.counts.assists.average,7/3);assert.equal(combined.counts.plusMinus.average,49/3);
+assert.equal(combined.counts.defensiveRebounds.total,8);assert.equal(combined.counts.personalFouls.games,2);assert.equal(combined.counts.personalFouls.average,3.5);
+assert.equal(combined.shooting.fieldGoals.made,15);assert.equal(combined.shooting.fieldGoals.attempted,32);
+assert.equal(combined.shooting.threePointers.made,7);assert.equal(combined.shooting.threePointers.attempted,23);
+assert.equal(combined.shooting.freeThrows.made,15);assert.equal(combined.shooting.freeThrows.attempted,20);
+assert.equal(combined.shooting.twoPointers.games,2);
 open(greenbrier.id);
 for(const text of ['#3','13','27.3%','100%','20%','62.5%','+11','Second-leading scorer','Defensive rebounds','Personal fouls','Quarter-by-quarter scoring'])assert(modal.innerHTML.includes(text),text);
 assert(!modal.innerHTML.includes('View Game Recap'));assert(!modal.innerHTML.includes('game-rsvp-button'));
@@ -89,3 +89,10 @@ console.log('PASS: Greenbrier East uses the same game-stats popup; complete reco
 open('2026-12-12-3');assert(modal.innerHTML.includes('Canceled'));assert(!modal.innerHTML.includes('game-rsvp-button'));assert(!modal.innerHTML.includes('Add to Calendar'));modal.close();
 assert(allCards.innerHTML.includes('schedule-canceled-stamp'));assert(allCards.innerHTML.includes('data-game-status="canceled"'));
 console.log('PASS: canceled Charleston Catholic stays in full schedule with a stamp, has no RSVP/calendar, and is skipped by upcoming games and countdown.');
+
+const south=games.find(g=>g.id==='2026-12-15-4');assert.equal(games.filter(g=>g.id===south.id).length,1);assert.equal(api.result(south).label,'W 50–39');
+for(const team of ['capital','opponent'])assert.equal(south.boxScore.quarters[team].reduce((a,b)=>a+b),south.score[team]);
+assert.equal(south.boxScore.stats.blocks,null);assert.equal(south.boxScore.stats.turnovers,null);
+const southShots=api.shooting(south.boxScore.stats);for(const [key,value] of [['fieldGoals',50],['twoPointers',75],['threePointers',40],['freeThrows',87.5]])assert.equal(southShots[key].percentage,value);
+open(south.id);for(const text of ['W','25','+14','50%','40%','87.5%','Game Highlights','17 points off turnovers','<video controls'])assert(modal.innerHTML.includes(text),text);assert(!/technical/i.test(modal.innerHTML));assert(!modal.innerHTML.includes('Watch Full Game'));modal.close();
+console.log('PASS: South win, quarter totals, exact recorded stats, no technical foul or unrecorded zeros, shared native highlights, and three-game season aggregation.');

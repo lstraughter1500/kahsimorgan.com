@@ -146,7 +146,55 @@ window.KAHSI_BASKETBALL_SCHEDULE = [
     "event": "",
     "note": "",
     "venue": "Capital High School Gymnasium",
-    "address": "1500 Greenbrier Street, Charleston, WV 25311"
+    "address": "1500 Greenbrier Street, Charleston, WV 25311",
+    "status": "final",
+    "score": {
+      "capital": 50,
+      "opponent": 39
+    },
+    "boxScore": {
+      "playerNumber": 3,
+      "stats": {
+        "points": 25,
+        "rebounds": 4,
+        "defensiveRebounds": 3,
+        "offensiveRebounds": 1,
+        "assists": 1,
+        "steals": 2,
+        "personalFouls": 4,
+        "plusMinus": 14,
+        "fieldGoalsMade": 7,
+        "fieldGoalsAttempted": 14,
+        "twoPointersMade": 3,
+        "twoPointersAttempted": 4,
+        "threePointersMade": 4,
+        "threePointersAttempted": 10,
+        "freeThrowsMade": 7,
+        "freeThrowsAttempted": 8,
+        "blocks": null,
+        "turnovers": null
+      },
+      "highlights": "Kahsi led Capital with 25 points, including four three-pointers, and recorded four rebounds, two steals and a +14 plus/minus.",
+      "teamHighlights": [
+        "Capital scored 17 points off turnovers and put together an 8–0 run.",
+        "The Cougars recorded 10 assists, led by Darius Thomas with five; Davien Denham led the team with five rebounds.",
+        "Capital made 7 of 11 two-point attempts (64%) and earned 22 free-throw attempts."
+      ],
+      "quarters": {
+        "capital": [
+          14,
+          11,
+          7,
+          18
+        ],
+        "opponent": [
+          9,
+          6,
+          9,
+          15
+        ]
+      }
+    }
   },
   {
     "id": "2026-12-18-5",

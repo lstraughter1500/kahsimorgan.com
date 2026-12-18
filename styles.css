@@ -3074,3 +3074,39 @@ body.schedule-dialog-open { overflow: hidden; }
 
 /* A canceled game stays in the full schedule without appearing as upcoming. */
 .schedule-game .upcoming-footer .schedule-canceled-stamp, .schedule-canceled-stamp { display:inline-block; padding:3px 8px; border:2px solid #17743f; border-radius:4px; background:#edf8f0; color:#17743f; font:800 .78rem/1.3 Arial,sans-serif; letter-spacing:.08em; text-transform:uppercase; transform:rotate(-5deg); }
+
+/* Shared game album in the basketball gallery and game details. */
+.game-photo-album { margin: 24px 0; text-align: left; }
+.game-photo-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.game-photo-heading h3 { margin: 0; font-size: 1.4rem; }
+.game-photo-heading p, .game-photo-hint { margin: 5px 0 0; font: 400 .85rem/1.5 Arial,sans-serif; color: var(--muted, #737b8c); }
+.game-photo-heading > span { flex-shrink: 0; font: 700 .75rem Arial,sans-serif; color: #426ee5; }
+.game-photo-previews { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(6px,1.4vw,14px); }
+.game-photo-previews button { position: relative; min-width: 0; padding: 0; overflow: hidden; border: 0; border-radius: 10px; background: #101827; cursor: pointer; }
+.game-photo-previews img { display: block; width: 100%; height: auto; aspect-ratio: 2/3; object-fit: cover; }
+.game-photo-previews button > span { position: absolute; inset: auto 0 0; padding: 22px 5px 12px; color: white; background: linear-gradient(transparent,rgba(0,0,0,.85)); font: 700 clamp(.75rem,2vw,1rem) Arial,sans-serif; }
+.game-photo-previews button:focus-visible { outline: 3px solid #426ee5; outline-offset: 3px; }
+.gallery-counter { position: absolute; top: 1rem; left: 1rem; z-index: 3; margin: 0; padding: .7rem; font: 700 .9rem Arial,sans-serif; }
+.gallery-lightbox figure { padding-bottom: 210px; }
+.gallery-thumbnails { position: absolute; bottom: 126px; left: 16px; right: 16px; display: flex; justify-content: safe center; gap: 7px; overflow-x: auto; padding: 4px; z-index: 3; }
+.gallery-thumbnails button { flex: 0 0 44px; height: 58px; padding: 0; border: 2px solid transparent; border-radius: 5px; overflow: hidden; background: #101827; cursor: pointer; }
+.gallery-thumbnails button[aria-pressed="true"] { border-color: #7ea4ff; }
+.gallery-thumbnails img { width: 100%; height: 100%; object-fit: cover; }
+.gallery-photo-actions { position: absolute; bottom: 62px; left: 12px; right: 12px; z-index: 3; display: flex; justify-content: center; gap: 10px; }
+.gallery-photo-actions .gallery-save { display: inline-flex; position: static; }
+.gallery-photo-actions .button { min-height: 44px; padding: 12px; font-size: .75rem; color: white; border: 1px solid #64748b; }
+.gallery-lightbox .mobile-save-instruction { display: block; bottom: max(8px,env(safe-area-inset-bottom)); padding: 5px; border: 0; background: transparent; font: 400 .75rem/1.4 Arial,sans-serif; text-transform: none; }
+@media (max-width: 760px) {
+  .game-photo-album { margin: 20px 0; }
+  .gallery-lightbox figure { padding: 64px 42px 210px; }
+  .gallery-lightbox .gallery-arrow-prev { left: 2px; }
+  .gallery-lightbox .gallery-arrow-next { right: 2px; }
+}
+@media (max-height: 520px) {
+  .gallery-thumbnails { display: none; }
+  .gallery-lightbox figure { padding-bottom: 115px; }
+}
+
+.thanks-carousel:focus-within .thanks-track { animation-play-state: paused; }
+.thanks-controls { flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) { .thanks-view-all { display: inline-block; } }
