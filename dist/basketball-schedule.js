@@ -206,7 +206,13 @@ window.KAHSI_BASKETBALL_SCHEDULE = [
     "event": "Hope Gas Holiday Classic",
     "note": "",
     "venue": "Morgantown High School Gymnasium",
-    "address": "109 Wilson Avenue, Morgantown, WV 26501"
+    "address": "109 Wilson Avenue, Morgantown, WV 26501",
+    "status": "final",
+    "score": {
+      "capital": 52,
+      "opponent": 54
+    },
+    "boxScore": null
   },
   {
     "id": "2026-12-19-6",
@@ -218,7 +224,13 @@ window.KAHSI_BASKETBALL_SCHEDULE = [
     "event": "Hope Gas Holiday Classic",
     "note": "",
     "venue": "Morgantown High School Gymnasium",
-    "address": "109 Wilson Avenue, Morgantown, WV 26501"
+    "address": "109 Wilson Avenue, Morgantown, WV 26501",
+    "status": "final",
+    "score": {
+      "capital": 24,
+      "opponent": 58
+    },
+    "boxScore": null
   },
   {
     "id": "2026-12-22-7",

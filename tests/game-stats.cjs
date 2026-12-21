@@ -59,12 +59,12 @@ assert(modal.open);assert(modal.innerHTML.includes('12:30 PM ET'));assert(modal.
 assert(!modal.innerHTML.includes('game-rsvp-button'));assert(!modal.innerHTML.includes('Add to Calendar'));assert.equal(attaches,0);
 for(const provider of ['google.com/maps/dir','maps.apple.com','waze.com/ul'])assert(modal.innerHTML.includes(provider));
 cardHandlers['.game-back-schedule:click']();assert(!modal.open);assert(focused.includes(logan.id));
-open('2026-12-18-5');assert(modal.innerHTML.includes('8:00 PM ET'));assert(modal.innerHTML.includes('game-rsvp-button'));assert(modal.innerHTML.includes('Add to Calendar'));assert.equal(attaches,1);
+open('2026-12-22-7');assert(modal.innerHTML.includes('7:00 PM ET'));assert(modal.innerHTML.includes('game-rsvp-button'));assert(modal.innerHTML.includes('Add to Calendar'));assert.equal(attaches,1);
 modal.close();assert.equal(stops,1);
 // A final record does not trigger the countdown, even before its scheduled time.
 const nodes=Object.fromEntries(['.countdown-section','[data-next-event-title]','[data-next-event-details]','[data-countdown-days]','[data-countdown-hours]','[data-countdown-minutes]','[data-countdown-seconds]'].map(key=>[key,{textContent:'',classList:{toggle(){},add(){},remove(){}},setAttribute(){}}]));
 vm.runInNewContext(fs.readFileSync('event-countdown.js','utf8'),{window:{KAHSI_BASKETBALL_SCHEDULE:games,setInterval(){}},document:{querySelector:key=>nodes[key] || null},Date:TestDate});
-assert.equal(nodes['[data-next-event-title]'].textContent,'vs North Marion');
+assert.equal(nodes['[data-next-event-title]'].textContent,'at Herbert Hoover');
 console.log('PASS: final popup includes stats/time/maps with a working return button and restored focus; upcoming popup retains calendar/attendance; completed Logan is excluded from countdown.');
 
 const greenbrier=games.find(g=>g.id==='2026-12-08-2');
@@ -96,3 +96,14 @@ assert.equal(south.boxScore.stats.blocks,null);assert.equal(south.boxScore.stats
 const southShots=api.shooting(south.boxScore.stats);for(const [key,value] of [['fieldGoals',50],['twoPointers',75],['threePointers',40],['freeThrows',87.5]])assert.equal(southShots[key].percentage,value);
 open(south.id);for(const text of ['W','25','+14','50%','40%','87.5%','Game Highlights','17 points off turnovers','<video controls'])assert(modal.innerHTML.includes(text),text);assert(!/technical/i.test(modal.innerHTML));assert(!modal.innerHTML.includes('Watch Full Game'));modal.close();
 console.log('PASS: South win, quarter totals, exact recorded stats, no technical foul or unrecorded zeros, shared native highlights, and three-game season aggregation.');
+
+// Final scores without player box scores must not dilute season statistics.
+for (const [id,capital,opponent,label] of [['2026-12-18-5',52,54,'L 52–54'],['2026-12-19-6',24,58,'L 24–58']]) {
+ const game=games.find(g=>g.id===id);
+ assert.equal(games.filter(g=>g.id===id).length,1);
+ assert.equal(game.status,'final');assert.equal(game.score.capital,capital);assert.equal(game.score.opponent,opponent);assert.equal(game.boxScore,null);
+ assert.equal(api.result(game).label,label);assert(all.innerHTML.includes(label));assert(!upcoming.innerHTML.includes(id));
+ open(id);assert(modal.innerHTML.includes('Final'));assert(modal.innerHTML.includes('Individual statistics have not been recorded'));assert(!modal.innerHTML.includes('game-rsvp-button'));assert(!modal.innerHTML.includes('Add to Calendar'));modal.close();
+}
+assert.equal(api.aggregate(games).games,3);
+console.log('PASS: North Marion and Morgantown finals are single losses with correct scores, no invented box scores, no effect on recorded season averages, and countdown advances to Herbert Hoover.');
