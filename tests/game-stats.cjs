@@ -135,3 +135,15 @@ assert.equal(api.shooting(hoover.boxScore.stats).fieldGoals.percentage.toFixed(1
 assert.equal(api.shooting(hoover.boxScore.stats).threePointers.percentage,60);
 assert.equal(api.shooting(hoover.boxScore.stats).freeThrows.percentage,50);
 console.log('PASS: exact North Marion and Hoover reports, final results, quarter scoring, player stats, missing-zero handling, weighted season shooting and five-game recorded averages.');
+
+// Full games share video references across game details and the basketball film collection.
+const fullGames=api.fullGameVideos();assert.equal(fullGames.length,3);
+for(const [gameId,videoId,seconds,label] of [['2026-12-18-5','d_C8VG8hzGo',815,'13:35'],['2026-12-19-6','ilk9Pv1Ah6k',960,'16:00'],['2026-12-08-2','q2r_ZMTrnSs',2341,'39:01']]){
+ const video=api.videoForGame(gameId);assert(video.embed.includes('/embed/'+videoId));assert(video.embed.includes('start='+seconds));assert(video.url.includes('t='+seconds+'s'));
+ const game=games.find(g=>g.id===gameId);const detail=api.gameDetails(game);assert(detail.includes(videoId));assert(detail.includes('Starts at '+label));assert(detail.includes('Watch Full Game'));assert(fullGames.some(v=>v.gameId===gameId&&v.embed===video.embed));
+ assert(!api.gameHighlights(gameId,false).includes('Watch Full Game'));
+}
+assert.equal(games.find(g=>g.id==='2026-12-19-6').boxScore,null);
+assert(api.gameDetails(games.find(g=>g.id==='2026-12-19-6')).includes('Individual statistics have not been recorded'));
+assert(!api.gameDetails(hoover).includes('d_C8VG8hzGo'));assert(!api.gameDetails(hoover).includes('ilk9Pv1Ah6k'));
+console.log('PASS: North Marion and Morgantown full-game embeds map to the confirmed games, preserve start times, appear without requiring player stats, and share references with the film collection.');

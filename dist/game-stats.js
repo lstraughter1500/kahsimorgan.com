@@ -3,6 +3,8 @@
   const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   // One video reference for the highlights page and this game's box score.
   const gameVideos = {
+    '2026-12-18-5': { embed: 'https://www.youtube.com/embed/d_C8VG8hzGo?si=r0D1Q90NdBd5c_W-&start=815', url: 'https://www.youtube.com/watch?v=d_C8VG8hzGo&t=815s', title: 'Capital vs. North Marion — December 18, 2026' },
+    '2026-12-19-6': { embed: 'https://www.youtube.com/embed/ilk9Pv1Ah6k?si=sxLJn89X22Gvv4Ol&start=960', url: 'https://www.youtube.com/watch?v=ilk9Pv1Ah6k&t=960s', title: 'Capital vs. Morgantown — December 19, 2026' },
     '2026-12-15-4': { landscape: true, src: 'assets/basketball-parkersburg-south-2026-12-15-highlights.mp4', poster: 'assets/basketball-parkersburg-south-2026-12-15-poster.jpg', title: 'Kahsi Morgan vs. Parkersburg South · December 15, 2026' },
     '2026-12-08-2': { embed: 'https://www.youtube.com/embed/q2r_ZMTrnSs?si=j_h9oB49WQTVanPx&start=2341', url: 'https://www.youtube.com/watch?v=q2r_ZMTrnSs&t=2341s', title: 'Capital at Greenbrier East — December 8, 2026' },
     '2026-12-04-logan': { src: 'assets/basketball-logan-2026-12-05-highlights.mp4', poster: 'assets/basketball-logan-2026-12-05-poster.jpg', url: 'https://www.instagram.com/reel/DglNxNSS0ny/', title: 'Capital vs. Logan · December 5, 2026' }
@@ -23,7 +25,9 @@
   function gameHighlights(gameId, showHeading = true) {
     const video = gameVideos[gameId];
     if (!video) return '';
-    if (video.embed) return `<section class="game-reel" style="margin-bottom:22px">${showHeading?'<h3 class="box-subheading">Watch Full Game</h3>':''}<div style="position:relative;aspect-ratio:16/9"><iframe data-game-youtube src="${escapeHTML(video.embed)}" title="${escapeHTML(video.title)} — Full Game" width="560" height="315" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:8px" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><p class="game-no-venue" style="margin-top:8px"><a href="${escapeHTML(video.url)}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a> · Starts at 39:01</p></section>`;
+    const startSeconds = Number(video.embed?.match(/[?&]start=(\d+)/)?.[1] || 0);
+    const startLabel = `${Math.floor(startSeconds / 60)}:${String(startSeconds % 60).padStart(2, '0')}`;
+    if (video.embed) return `<section class="game-reel" style="margin-bottom:22px">${showHeading?'<h3 class="box-subheading">Watch Full Game</h3>':''}<div style="position:relative;aspect-ratio:16/9"><iframe data-game-youtube src="${escapeHTML(video.embed)}" title="${escapeHTML(video.title)} — Full Game" width="560" height="315" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:8px" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><p class="game-no-venue" style="margin-top:8px"><a href="${escapeHTML(video.url)}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a> · Starts at ${startLabel}</p></section>`;
 
     return `<section class="game-reel">${showHeading?'<h3 class="box-subheading">Game Highlights</h3>':''}<figure class="basketball-highlight-video" style="width:${video.landscape?'100%':'min(100%,400px)'};margin:12px auto"><video controls playsinline preload="none" poster="${video.poster}" aria-label="${escapeHTML(video.title)}"><source src="${video.src}" type="video/mp4">Your browser does not support embedded video. <a href="${video.src}">Watch the video</a>.</video><figcaption><strong>${escapeHTML(video.title)}</strong>${video.url?`<a style="color:#dbe7ff" href="${video.url}" target="_blank" rel="noopener noreferrer">View original on Instagram ↗</a>`:''}</figcaption></figure></section>`;
   }
@@ -77,7 +81,7 @@
   }
   function gameDetails(game) {
     const box=game.boxScore;
-    if(!box?.stats) return '<p class="box-pending">Individual statistics have not been recorded for this game.</p>';
+    if(!box?.stats) return '<p class="box-pending">Individual statistics have not been recorded for this game.</p>' + gameHighlights(game.id) + gamePhotos(game.id);
     const stats=box.stats;
     const secondary=[['defensiveRebounds','Defensive rebounds'],['offensiveRebounds','Offensive rebounds'],['steals','Steals'],['blocks','Blocks'],['turnovers','Turnovers'],['personalFouls','Personal fouls']].filter(([key])=>recorded(stats[key]) && stats[key]!==0);
     const quarters=box.quarters;
@@ -95,7 +99,7 @@
       container.innerHTML=`<div class="box-section-heading"><p>2026–27 Basketball · Recorded games</p><h2>Kahsi’s Season Stats</h2></div>${metrics(averages,true)}<p class="season-stat-note">${season.games} game${season.games===1?'':'s'} with recorded statistics${season.includesScrimmages?' · Includes scrimmages':''}. Each average uses only games where that statistic was recorded.</p><details class="season-stat-breakdown"><summary>View recorded totals &amp; shooting</summary><dl class="season-totals">${totals.map(item=>`<div><dt>${labels[item.key]}</dt><dd>${item.key==='plusMinus'?signed(item.total):number(item.total)} <small>across ${item.games} recorded game${item.games===1?'':'s'}</small></dd></div>`).join('')}</dl>${shootingCards(season.shooting)}<p class="season-stat-note">Shooting percentages use total recorded makes and attempts. Unrecorded stats are excluded.</p></details>`;
     });
   }
-  const api={gamePhotos,photosForGame,recorded,result,shooting,aggregate,gameDetails,renderSeason,gameHighlights,videoForGame: id => gameVideos[id]};
+  const api={fullGameVideos: () => Object.entries(gameVideos).filter(([,video]) => video.embed).sort(([left],[right]) => right.localeCompare(left)).map(([gameId,video]) => ({gameId,...video})),gamePhotos,photosForGame,recorded,result,shooting,aggregate,gameDetails,renderSeason,gameHighlights,videoForGame: id => gameVideos[id]};
   if(typeof module==='object' && module.exports) module.exports=api;
   else root.KahsiGameStats=api;
 })(typeof window!=='undefined'?window:globalThis);
