@@ -18,7 +18,8 @@ assert.equal(shooting.threePointers.percentage.toFixed(1),'33.3');
 assert.equal(shooting.freeThrows.percentage,75);
 assert.equal(shooting.effectiveFieldGoals.percentage.toFixed(1),'78.6');
 for(const team of ['capital','opponent'])assert.equal(logan.boxScore.quarters[team].reduce((a,b)=>a+b),logan.score[team]);
-let season=api.aggregate(games);
+const earlierGames=games.filter(g=>["2026-12-04-logan","2026-12-08-2","2026-12-15-4"].includes(g.id));
+let season=api.aggregate(earlierGames);
 assert.equal(season.games,3);assert.equal(season.counts.points.total,52);assert.equal(season.counts.points.average,52/3);
 for(const key of ['steals','blocks','turnovers','personalFouls','offensiveRebounds']){
  assert.equal(stats[key],null);const totals={steals:[4,2],personalFouls:[7,2],offensiveRebounds:[1,1]};if(totals[key]){assert.equal(season.counts[key].total,totals[key][0]);assert.equal(season.counts[key].games,totals[key][1]);}else {assert.equal(season.counts[key].total,null);assert.equal(season.counts[key].games,0);}
@@ -59,12 +60,12 @@ assert(modal.open);assert(modal.innerHTML.includes('12:30 PM ET'));assert(modal.
 assert(!modal.innerHTML.includes('game-rsvp-button'));assert(!modal.innerHTML.includes('Add to Calendar'));assert.equal(attaches,0);
 for(const provider of ['google.com/maps/dir','maps.apple.com','waze.com/ul'])assert(modal.innerHTML.includes(provider));
 cardHandlers['.game-back-schedule:click']();assert(!modal.open);assert(focused.includes(logan.id));
-open('2026-12-22-7');assert(modal.innerHTML.includes('7:00 PM ET'));assert(modal.innerHTML.includes('game-rsvp-button'));assert(modal.innerHTML.includes('Add to Calendar'));assert.equal(attaches,1);
+open('2027-01-07-10');assert(modal.innerHTML.includes('7:00 PM ET'));assert(modal.innerHTML.includes('game-rsvp-button'));assert(modal.innerHTML.includes('Add to Calendar'));assert.equal(attaches,1);
 modal.close();assert.equal(stops,1);
 // A final record does not trigger the countdown, even before its scheduled time.
 const nodes=Object.fromEntries(['.countdown-section','[data-next-event-title]','[data-next-event-details]','[data-countdown-days]','[data-countdown-hours]','[data-countdown-minutes]','[data-countdown-seconds]'].map(key=>[key,{textContent:'',classList:{toggle(){},add(){},remove(){}},setAttribute(){}}]));
 vm.runInNewContext(fs.readFileSync('event-countdown.js','utf8'),{window:{KAHSI_BASKETBALL_SCHEDULE:games,setInterval(){}},document:{querySelector:key=>nodes[key] || null},Date:TestDate});
-assert.equal(nodes['[data-next-event-title]'].textContent,'at Herbert Hoover');
+assert.equal(nodes['[data-next-event-title]'].textContent,'vs Parkersburg');
 console.log('PASS: final popup includes stats/time/maps with a working return button and restored focus; upcoming popup retains calendar/attendance; completed Logan is excluded from countdown.');
 
 const greenbrier=games.find(g=>g.id==='2026-12-08-2');
@@ -72,7 +73,7 @@ assert.equal(games.filter(g=>g.id===greenbrier.id).length,1);
 assert.equal(api.result(greenbrier).label,'W 55–53');
 const greenShots=api.shooting(greenbrier.boxScore.stats);
 for(const [key,expected] of [['fieldGoals','27.3'],['twoPointers','100.0'],['threePointers','20.0'],['freeThrows','62.5']])assert.equal(greenShots[key].percentage.toFixed(1),expected);
-const combined=api.aggregate(games);
+const combined=api.aggregate(earlierGames);
 assert.equal(combined.counts.points.average,52/3);assert.equal(combined.counts.rebounds.average,3);assert.equal(combined.counts.assists.average,7/3);assert.equal(combined.counts.plusMinus.average,49/3);
 assert.equal(combined.counts.defensiveRebounds.total,8);assert.equal(combined.counts.personalFouls.games,2);assert.equal(combined.counts.personalFouls.average,3.5);
 assert.equal(combined.shooting.fieldGoals.made,15);assert.equal(combined.shooting.fieldGoals.attempted,32);
@@ -98,12 +99,39 @@ open(south.id);for(const text of ['W','25','+14','50%','40%','87.5%','Game Highl
 console.log('PASS: South win, quarter totals, exact recorded stats, no technical foul or unrecorded zeros, shared native highlights, and three-game season aggregation.');
 
 // Final scores without player box scores must not dilute season statistics.
-for (const [id,capital,opponent,label] of [['2026-12-18-5',52,54,'L 52–54'],['2026-12-19-6',24,58,'L 24–58']]) {
+for (const [id,capital,opponent,label] of [['2026-12-19-6',24,58,'L 24–58']]) {
  const game=games.find(g=>g.id===id);
  assert.equal(games.filter(g=>g.id===id).length,1);
  assert.equal(game.status,'final');assert.equal(game.score.capital,capital);assert.equal(game.score.opponent,opponent);assert.equal(game.boxScore,null);
  assert.equal(api.result(game).label,label);assert(all.innerHTML.includes(label));assert(!upcoming.innerHTML.includes(id));
  open(id);assert(modal.innerHTML.includes('Final'));assert(modal.innerHTML.includes('Individual statistics have not been recorded'));assert(!modal.innerHTML.includes('game-rsvp-button'));assert(!modal.innerHTML.includes('Add to Calendar'));modal.close();
 }
-assert.equal(api.aggregate(games).games,3);
-console.log('PASS: North Marion and Morgantown finals are single losses with correct scores, no invented box scores, no effect on recorded season averages, and countdown advances to Herbert Hoover.');
+assert.equal(api.aggregate(games).games,5);
+console.log('PASS: Morgantown retains its final loss with unrecorded stats excluded; countdown skips completed games and unconfirmed tip-offs.');
+
+// Supplied GameChanger reports: North Marion (5735/5736) and Hoover (5737/5738).
+const north=games.find(g=>g.id==='2026-12-18-5'),hoover=games.find(g=>g.id==='2026-12-22-7');
+for(const [game,label,expectedStats] of [[north,'L 52–54',{points:8,rebounds:5,defensiveRebounds:5,assists:3,steals:1,turnovers:2,personalFouls:3,plusMinus:-5,fieldGoalsMade:2,fieldGoalsAttempted:6,twoPointersMade:1,twoPointersAttempted:2,threePointersMade:1,threePointersAttempted:4,freeThrowsMade:3,freeThrowsAttempted:5}],[hoover,'W 56–50',{points:15,rebounds:7,defensiveRebounds:7,assists:4,steals:2,turnovers:1,personalFouls:3,plusMinus:6,fieldGoalsMade:5,fieldGoalsAttempted:7,twoPointersMade:2,twoPointersAttempted:2,threePointersMade:3,threePointersAttempted:5,freeThrowsMade:2,freeThrowsAttempted:4}]]){
+ assert.equal(games.filter(g=>g.id===game.id).length,1);assert.equal(api.result(game).label,label);assert.equal(game.boxScore.playerNumber,3);
+ for(const [key,value] of Object.entries(expectedStats))assert.equal(game.boxScore.stats[key],value,game.opponent+' '+key);
+ for(const key of ['blocks','offensiveRebounds'])assert.equal(game.boxScore.stats[key],null);
+ for(const key of ['capital','opponent'])assert.equal(game.boxScore.quarters[key].reduce((a,b)=>a+b),game.score[key]);
+ open(game.id);for(const text of ['Kahsi Morgan','Quarter-by-quarter scoring','Game Notes','Turnovers'])assert(modal.innerHTML.includes(text));
+ assert(!modal.innerHTML.includes('Offensive rebounds'));assert(!modal.innerHTML.includes('Blocks'));assert(!modal.innerHTML.includes('game-rsvp-button'));assert(!modal.innerHTML.includes('Add to Calendar'));modal.close();
+}
+assert.deepEqual(north.boxScore.quarters,{capital:[12,12,15,13],opponent:[15,10,12,17]});
+assert.deepEqual(hoover.boxScore.quarters,{capital:[13,13,16,14],opponent:[6,12,12,20]});
+assert.equal(hoover.startTime,'2026-12-22T19:30:00-05:00');
+const recordedSeason=api.aggregate(games);
+for(const [key,total,count] of [['points',75,5],['rebounds',21,5],['defensiveRebounds',20,5],['assists',14,5],['plusMinus',50,5],['steals',7,4],['personalFouls',13,4],['turnovers',3,2],['offensiveRebounds',1,1]]){
+ assert.equal(recordedSeason.counts[key].total,total,key);assert.equal(recordedSeason.counts[key].games,count,key);assert.equal(recordedSeason.counts[key].average,total/count,key);
+}
+assert.equal(recordedSeason.counts.blocks.total,null);
+for(const [key,made,attempted] of [['fieldGoals',22,45],['threePointers',11,32],['freeThrows',20,29],['twoPointers',7,9]]){
+ assert.equal(recordedSeason.shooting[key].made,made);assert.equal(recordedSeason.shooting[key].attempted,attempted);assert.equal(recordedSeason.shooting[key].percentage,made/attempted*100);
+}
+assert.equal(api.shooting(north.boxScore.stats).fieldGoals.percentage.toFixed(1),'33.3');
+assert.equal(api.shooting(hoover.boxScore.stats).fieldGoals.percentage.toFixed(1),'71.4');
+assert.equal(api.shooting(hoover.boxScore.stats).threePointers.percentage,60);
+assert.equal(api.shooting(hoover.boxScore.stats).freeThrows.percentage,50);
+console.log('PASS: exact North Marion and Hoover reports, final results, quarter scoring, player stats, missing-zero handling, weighted season shooting and five-game recorded averages.');

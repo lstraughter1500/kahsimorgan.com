@@ -212,7 +212,50 @@ window.KAHSI_BASKETBALL_SCHEDULE = [
       "capital": 52,
       "opponent": 54
     },
-    "boxScore": null
+    "boxScore": {
+      "playerNumber": 3,
+      "stats": {
+        "points": 8,
+        "rebounds": 5,
+        "defensiveRebounds": 5,
+        "offensiveRebounds": null,
+        "assists": 3,
+        "steals": 1,
+        "blocks": null,
+        "turnovers": 2,
+        "personalFouls": 3,
+        "plusMinus": -5,
+        "fieldGoalsMade": 2,
+        "fieldGoalsAttempted": 6,
+        "twoPointersMade": 1,
+        "twoPointersAttempted": 2,
+        "threePointersMade": 1,
+        "threePointersAttempted": 4,
+        "freeThrowsMade": 3,
+        "freeThrowsAttempted": 5
+      },
+      "quarters": {
+        "capital": [
+          12,
+          12,
+          15,
+          13
+        ],
+        "opponent": [
+          15,
+          10,
+          12,
+          17
+        ]
+      },
+      "highlights": "Kahsi recorded eight points, five defensive rebounds, three assists and one steal in Capital’s 52–54 loss to North Marion.",
+      "teamHighlights": [
+        "Capital scored seven points off turnovers and put together 7–0 and 10–0 scoring runs.",
+        "Four offensive rebounds led to eight second-chance points; Isaiah Scott led Capital with 29 points.",
+        "The Cougars shot 18/33 from the field (54.5%), including 9/15 from three (60%) and 9/18 on two-point attempts (50%).",
+        "Capital committed 10 turnovers, which led to eight North Marion points."
+      ]
+    }
   },
   {
     "id": "2026-12-19-6",
@@ -235,14 +278,63 @@ window.KAHSI_BASKETBALL_SCHEDULE = [
   {
     "id": "2026-12-22-7",
     "date": "2026-12-22",
-    "startTime": "2026-12-22T19:00:00-05:00",
+    "startTime": "2026-12-22T19:30:00-05:00",
     "opponent": "Herbert Hoover",
     "title": "at Herbert Hoover",
     "kind": "Away",
     "event": "",
     "note": "",
     "venue": "Herbert Hoover High School Gymnasium",
-    "address": "775 Husky Way, Elkview, WV 25071"
+    "address": "775 Husky Way, Elkview, WV 25071",
+    "boxScore": {
+      "playerNumber": 3,
+      "stats": {
+        "points": 15,
+        "rebounds": 7,
+        "defensiveRebounds": 7,
+        "offensiveRebounds": null,
+        "assists": 4,
+        "steals": 2,
+        "blocks": null,
+        "turnovers": 1,
+        "personalFouls": 3,
+        "plusMinus": 6,
+        "fieldGoalsMade": 5,
+        "fieldGoalsAttempted": 7,
+        "twoPointersMade": 2,
+        "twoPointersAttempted": 2,
+        "threePointersMade": 3,
+        "threePointersAttempted": 5,
+        "freeThrowsMade": 2,
+        "freeThrowsAttempted": 4
+      },
+      "quarters": {
+        "capital": [
+          13,
+          13,
+          16,
+          14
+        ],
+        "opponent": [
+          6,
+          12,
+          12,
+          20
+        ]
+      },
+      "highlights": "Kahsi and Isaiah Scott shared the team scoring lead with 15 points apiece. Kahsi led Capital with seven rebounds and four assists, adding two steals and a +6 plus/minus.",
+      "teamHighlights": [
+        "Capital scored 10 points off turnovers and put together a 10–0 run.",
+        "The Cougars assisted on nine of their 16 baskets; Kahsi led the team with four assists and seven rebounds.",
+        "Capital shot 16/25 from the field (64%), including 6/12 from three (50%) and 10/13 on two-point attempts (76.9%).",
+        "The Cougars scored 18 points at the free-throw line on 23 attempts (78.3%)."
+      ]
+    },
+    "status": "final",
+    "score": {
+      "capital": 56,
+      "opponent": 50
+    }
   },
   {
     "id": "2026-12-29-8",
