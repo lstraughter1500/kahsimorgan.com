@@ -3,6 +3,7 @@
   const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   // One video reference for the highlights page and this game's box score.
   const gameVideos = {
+    '2026-12-22-7': { embed: 'https://www.youtube.com/embed/ySx1bJrUg7k?si=8M-Y_CuBtscAodjD&start=1397', url: 'https://www.youtube.com/watch?v=ySx1bJrUg7k&t=1397s', title: 'Capital at Herbert Hoover — December 22, 2026' },
     '2026-12-18-5': { embed: 'https://www.youtube.com/embed/d_C8VG8hzGo?si=r0D1Q90NdBd5c_W-&start=815', url: 'https://www.youtube.com/watch?v=d_C8VG8hzGo&t=815s', title: 'Capital vs. North Marion — December 18, 2026' },
     '2026-12-19-6': { embed: 'https://www.youtube.com/embed/ilk9Pv1Ah6k?si=sxLJn89X22Gvv4Ol&start=960', url: 'https://www.youtube.com/watch?v=ilk9Pv1Ah6k&t=960s', title: 'Capital vs. Morgantown — December 19, 2026' },
     '2026-12-15-4': { landscape: true, src: 'assets/basketball-parkersburg-south-2026-12-15-highlights.mp4', poster: 'assets/basketball-parkersburg-south-2026-12-15-poster.jpg', title: 'Kahsi Morgan vs. Parkersburg South · December 15, 2026' },
